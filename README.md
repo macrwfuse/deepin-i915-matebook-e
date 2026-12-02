@@ -149,6 +149,10 @@ the frame update from the fast path too. Upstream has the same gap (checked
 against `drm-intel-next`); on this machine it is not cosmetic only, because
 the panel is in command mode.
 
+Verified on the machine: the marker prints `mode_flags=0x18` (TE0|TE1, i.e.
+dual-link command mode) and the pointer became responsive once the request
+was sent per cursor move.
+
 `0003` — not a fix: Deepin's tree is not pristine upstream. Their 6.18.56
 headers export `pci_resize_resource(struct pci_dev *, int, int)` and keep the
 four-argument variant as `__pci_resize_resource()`. Blob-for-blob, Deepin's

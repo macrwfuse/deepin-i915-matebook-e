@@ -71,6 +71,14 @@ grep -q 'DSI legacy cursor fastpath' "$I915DIR/display/intel_cursor.c" || {
   echo "0004 did not apply" >&2; exit 1; }
 grep -q 'icl_dsi_frame_update(crtc_state);' "$I915DIR/display/intel_cursor.c" || {
   echo "0004 lost the frame update call" >&2; exit 1; }
+grep -q 'dsi_native_gpio_resume' "$I915DIR/display/intel_dsi_vbt.c" || {
+  echo "0005 did not apply" >&2; exit 1; }
+grep -q 'intel_dsi_vbt_force_native_gpio' "$I915DIR/display/intel_dsi_vbt.h" || {
+  echo "0005 lost the header declaration" >&2; exit 1; }
+grep -q 'encoder->suspend = gen11_dsi_suspend;' "$I915DIR/display/icl_dsi.c" || {
+  echo "0005 lost the DSI suspend hook" >&2; exit 1; }
+grep -q 'intel_dsi_vbt_force_native_gpio(true);' "$I915DIR/display/icl_dsi.c" || {
+  echo "0005 lost the resume replay" >&2; exit 1; }
 # All diagnostics must be drm_info_once(), never drm_dbg_kms(): Deepin's
 # kernel has no CONFIG_DRM_DEBUG_KMS, and drm_dbg_kms() is additionally gated
 # on drm.debug at runtime, so a debug-level line is invisible on a stock boot
@@ -81,6 +89,8 @@ grep -q 'drm_info_once' "$I915DIR/display/intel_dsb.c" || {
   echo "0002 lost its unconditional diagnostic" >&2; exit 1; }
 grep -q 'drm_info_once' "$I915DIR/display/intel_cursor.c" || {
   echo "0004 lost its unconditional diagnostic" >&2; exit 1; }
+grep -q 'DSI resume: replaying native MIPI GPIO' "$I915DIR/display/icl_dsi.c" || {
+  echo "0005 lost its resume diagnostic" >&2; exit 1; }
 
 # ---- 1b. make the in-tree trace headers reachable -------------------------
 # i915's four trace headers pin their include path to the in-tree location:
